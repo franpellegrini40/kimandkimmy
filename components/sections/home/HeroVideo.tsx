@@ -2,9 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-// Hero loops (VIV-0035). Each has a landscape and a portrait cut, AV1 first
-// with an H.264 fallback, and a WebP poster per shape:
-// - 'v5' (default): Bruno's hero v5, option C, 14 s, 8 shots (villa photos in
+// Hero loops (VIV-0035). Each has a landscape and a portrait cut, AV1 first,
+// then HEVC (hvc1, for Safari without AV1) where there is one, then H.264, and
+// a WebP poster per shape:
+// - 'v6': Bruno's hero v6, 16 s, 10 wide shots (people, movement, place,
+//   workshop, food), loop without a cut. Recognisable people without written
+//   consent: stage only (see HomeTop). Wide 2.5 / 2.4 / 2.4 MB, phone 1.3 MB.
+// - 'v5': Bruno's hero v5, option C, 14 s, 8 shots (villa photos in
 //   high resolution and three clips), closing on the shot it opens with, so
 //   the loop has no visible seam. Wide AV1 1.8 MB / H.264 2.4 MB; phone AV1
 //   0.8 MB / H.264 1.2 MB.
@@ -13,7 +17,12 @@ import { useEffect, useRef, useState } from 'react'
 // page's LCP image, and the video stays transparent until it has frames.
 // Only the file for the current screen shape is downloaded, once the browser
 // is idle; with reduced motion or data-saver the poster shows instead.
-export const HERO_LOOPS = {
+type LoopFile = { av1: string; hevc?: string; h264: string; poster: string; codec: string }
+export const HERO_LOOPS: Record<'v6' | 'v5' | 'a' | 'villa', { wide: LoopFile; tall: LoopFile }> = {
+  v6: {
+    wide: { av1: '/videos/hero-v6-1080p-av1.mp4', hevc: '/videos/hero-v6-1080p-hevc.mp4', h264: '/videos/hero-v6-1080p.mp4', poster: '/videos/hero-v6-poster.webp', codec: 'av01.0.08M.10' },
+    tall: { av1: '/videos/hero-v6-mobile-av1.mp4', hevc: '/videos/hero-v6-mobile-hevc.mp4', h264: '/videos/hero-v6-mobile.mp4', poster: '/videos/hero-v6-poster-mobile.webp', codec: 'av01.0.05M.10' },
+  },
   v5: {
     wide: { av1: '/videos/hero-v5-1080p-av1.mp4', h264: '/videos/hero-v5-1080p.mp4', poster: '/videos/hero-v5-poster.webp', codec: 'av01.0.08M.10' },
     tall: { av1: '/videos/hero-v5-mobile-av1.mp4', h264: '/videos/hero-v5-mobile.mp4', poster: '/videos/hero-v5-poster-mobile.webp', codec: 'av01.0.05M.10' },
@@ -27,7 +36,7 @@ export const HERO_LOOPS = {
     wide: { av1: '/videos/hero-villa-1080p-av1.mp4', h264: '/videos/hero-villa-1080p.mp4', poster: '/videos/hero-villa-poster.webp', codec: 'av01.0.08M.10' },
     tall: { av1: '/videos/hero-villa-mobile-av1.mp4', h264: '/videos/hero-villa-mobile.mp4', poster: '/videos/hero-villa-poster-mobile.webp', codec: 'av01.0.05M.10' },
   },
-} as const
+}
 export type HeroLoop = keyof typeof HERO_LOOPS
 
 // Same breakpoint as the poster's <picture>: portrait screens get the phone cut.
@@ -86,6 +95,7 @@ export default function HeroVideo({ loop = 'v5', className = '' }: { loop?: Hero
   return (
     <video ref={ref} className={className} muted loop playsInline autoPlay={play} preload="none" aria-hidden="true">
       {play && <source key={`${loop}-${shape}-av1`} src={s.av1} type={`video/mp4; codecs="${s.codec}"`} />}
+      {play && s.hevc && <source key={`${loop}-${shape}-hevc`} src={s.hevc} type='video/mp4; codecs="hvc1"' />}
       {play && <source key={`${loop}-${shape}-h264`} src={s.h264} type="video/mp4" />}
     </video>
   )

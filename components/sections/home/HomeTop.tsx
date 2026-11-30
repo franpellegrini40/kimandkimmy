@@ -10,8 +10,11 @@ import IsIsNot from './IsIsNot'
 const COPPER_LIGHT = '#E3A877'
 
 export function HomeHero() {
-  // ?hero=photo|navy works on preview and staging only (see HeroBackground).
+  // ?hero=… works on preview and staging only (see HeroBackground).
+  // The v6 hero shows people who have not yet given written consent, so it is
+  // the default only off production; production keeps hero v5 (option C).
   const allowSwitch = process.env.VERCEL_ENV !== 'production'
+  const initial = allowSwitch ? 'v6' : 'v5'
 
   return (
     <section
@@ -20,7 +23,7 @@ export function HomeHero() {
       className="relative flex min-h-[640px] flex-col overflow-hidden"
       style={{ height: '100svh', background: 'var(--navy)', color: 'var(--ivory)' }}
     >
-      <HeroBackground allowSwitch={allowSwitch} />
+      <HeroBackground allowSwitch={allowSwitch} initial={initial} />
       {/* A lighter veil than before so the villa breathes, heavier at the
           bottom where the buttons sit. */}
       <div
