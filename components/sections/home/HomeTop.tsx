@@ -11,10 +11,10 @@ const COPPER_LIGHT = '#E3A877'
 
 export function HomeHero() {
   // ?hero=… works on preview and staging only (see HeroBackground).
-  // Heroes v6 and v7 show people who have not yet given written consent, so v7
+  // Heroes v6, v7 and v7.1 show people who have not yet given written consent, so v7.1
   // is the default only off production; production keeps hero v5 (option C).
   const allowSwitch = process.env.VERCEL_ENV !== 'production'
-  const initial = allowSwitch ? 'v7' : 'v5'
+  const initial = allowSwitch ? 'v71' : 'v5'
 
   return (
     <section

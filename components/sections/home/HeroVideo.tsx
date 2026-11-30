@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 // Hero loops (VIV-0035). Each has a landscape and a portrait cut, AV1 first,
 // then HEVC (hvc1, for Safari without AV1) where there is one, then H.264, and
 // a WebP poster per shape:
+// - 'v71': Bruno's hero v7.1 HD, same day as v7 in sharper sources, opening
+//   on the workshop; the poster matches frame 0, so poster to video does not
+//   jump. Phone cut now 1080 x 1920. Wide 2.1 / 2.3 / 2.4 MB, phone
+//   1.6-1.7 MB. People without written consent: stage only.
 // - 'v7': Bruno's hero v7 (workshop, yoga and the chef's dinner). Recognisable
 //   people without written consent: stage only (see HomeTop). Wide 2.4 MB,
 //   phone 1.3-1.5 MB.
@@ -21,7 +25,11 @@ import { useEffect, useRef, useState } from 'react'
 // Only the file for the current screen shape is downloaded, once the browser
 // is idle; with reduced motion or data-saver the poster shows instead.
 type LoopFile = { av1: string; hevc?: string; h264: string; poster: string; codec: string }
-export const HERO_LOOPS: Record<'v7' | 'v6' | 'v5' | 'a' | 'villa', { wide: LoopFile; tall: LoopFile }> = {
+export const HERO_LOOPS: Record<'v71' | 'v7' | 'v6' | 'v5' | 'a' | 'villa', { wide: LoopFile; tall: LoopFile }> = {
+  v71: {
+    wide: { av1: '/videos/hero-v71-1080p-av1.mp4', hevc: '/videos/hero-v71-1080p-hevc.mp4', h264: '/videos/hero-v71-1080p.mp4', poster: '/videos/hero-v71-poster.webp', codec: 'av01.0.08M.10' },
+    tall: { av1: '/videos/hero-v71-mobile-av1.mp4', hevc: '/videos/hero-v71-mobile-hevc.mp4', h264: '/videos/hero-v71-mobile.mp4', poster: '/videos/hero-v71-poster-mobile.webp', codec: 'av01.0.08M.10' },
+  },
   v7: {
     wide: { av1: '/videos/hero-v7-1080p-av1.mp4', hevc: '/videos/hero-v7-1080p-hevc.mp4', h264: '/videos/hero-v7-1080p.mp4', poster: '/videos/hero-v7-poster.webp', codec: 'av01.0.08M.10' },
     tall: { av1: '/videos/hero-v7-mobile-av1.mp4', hevc: '/videos/hero-v7-mobile-hevc.mp4', h264: '/videos/hero-v7-mobile.mp4', poster: '/videos/hero-v7-poster-mobile.webp', codec: 'av01.0.05M.10' },
