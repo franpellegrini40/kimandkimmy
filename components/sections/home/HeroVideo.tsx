@@ -5,39 +5,31 @@ import { useEffect, useRef, useState } from 'react'
 // Hero loops (VIV-0035). Each has a landscape and a portrait cut, AV1 first,
 // then HEVC (hvc1, for Safari without AV1) where there is one, then H.264, and
 // a WebP poster per shape:
-// - 'v71': Bruno's hero v7.1 HD, same day as v7 in sharper sources, opening
-//   on the workshop; the poster matches frame 0, so poster to video does not
-//   jump. Phone cut now 1080 x 1920. Wide 2.1 / 2.3 / 2.4 MB, phone
-//   1.6-1.7 MB. People without written consent: stage only.
-// - 'v7': Bruno's hero v7 (workshop, yoga and the chef's dinner). Recognisable
-//   people without written consent: stage only (see HomeTop). Wide 2.4 MB,
-//   phone 1.3-1.5 MB.
-// - 'v6': Bruno's hero v6, 16 s, 10 wide shots (people, movement, place,
-//   workshop, food), loop without a cut. Recognisable people without written
-//   consent: stage only (see HomeTop). Wide 2.5 / 2.4 / 2.4 MB, phone 1.3 MB.
-// - 'v5': Bruno's hero v5, option C, 14 s, 8 shots (villa photos in
-//   high resolution and three clips), closing on the shot it opens with, so
-//   the loop has no visible seam. Wide AV1 1.8 MB / H.264 2.4 MB; phone AV1
-//   0.8 MB / H.264 1.2 MB.
+// - 'v72': Bruno's hero v7.2, every shot full-bleed (no blurred side fill),
+//   the default off production. Wide 2.4-2.6 MB, phone 1.7-1.8 MB.
+// - 'v71': hero v7.1 HD, kept with its video for comparison with v7.2.
+// - 'v7', 'v6': poster only now; their video files were removed from the
+//   branch to keep the repo light (they live in social/video/hero-v6|v7).
+// v6 to v7.2 show people without written consent: stage only (see HomeTop).
+// - 'v5': Bruno's hero v5, option C (the production default), 14 s, 8 shots,
+//   closing on the shot it opens with, so the loop has no visible seam.
 // - 'villa': the earlier villa loop (hero v4), 11.5 s.
 // The poster is not set on <video>: HeroPoster paints it underneath as the
 // page's LCP image, and the video stays transparent until it has frames.
 // Only the file for the current screen shape is downloaded, once the browser
 // is idle; with reduced motion or data-saver the poster shows instead.
-type LoopFile = { av1: string; hevc?: string; h264: string; poster: string; codec: string }
-export const HERO_LOOPS: Record<'v71' | 'v7' | 'v6' | 'v5' | 'a' | 'villa', { wide: LoopFile; tall: LoopFile }> = {
+type LoopFile = { poster: string; av1?: string; hevc?: string; h264?: string; codec?: string }
+export const HERO_LOOPS: Record<'v72' | 'v71' | 'v7' | 'v6' | 'v5' | 'a' | 'villa', { wide: LoopFile; tall: LoopFile }> = {
+  v72: {
+    wide: { av1: '/videos/hero-v72-1080p-av1.mp4', hevc: '/videos/hero-v72-1080p-hevc.mp4', h264: '/videos/hero-v72-1080p.mp4', poster: '/videos/hero-v72-poster.webp', codec: 'av01.0.08M.10' },
+    tall: { av1: '/videos/hero-v72-mobile-av1.mp4', hevc: '/videos/hero-v72-mobile-hevc.mp4', h264: '/videos/hero-v72-mobile.mp4', poster: '/videos/hero-v72-poster-mobile.webp', codec: 'av01.0.08M.10' },
+  },
   v71: {
     wide: { av1: '/videos/hero-v71-1080p-av1.mp4', hevc: '/videos/hero-v71-1080p-hevc.mp4', h264: '/videos/hero-v71-1080p.mp4', poster: '/videos/hero-v71-poster.webp', codec: 'av01.0.08M.10' },
     tall: { av1: '/videos/hero-v71-mobile-av1.mp4', hevc: '/videos/hero-v71-mobile-hevc.mp4', h264: '/videos/hero-v71-mobile.mp4', poster: '/videos/hero-v71-poster-mobile.webp', codec: 'av01.0.08M.10' },
   },
-  v7: {
-    wide: { av1: '/videos/hero-v7-1080p-av1.mp4', hevc: '/videos/hero-v7-1080p-hevc.mp4', h264: '/videos/hero-v7-1080p.mp4', poster: '/videos/hero-v7-poster.webp', codec: 'av01.0.08M.10' },
-    tall: { av1: '/videos/hero-v7-mobile-av1.mp4', hevc: '/videos/hero-v7-mobile-hevc.mp4', h264: '/videos/hero-v7-mobile.mp4', poster: '/videos/hero-v7-poster-mobile.webp', codec: 'av01.0.05M.10' },
-  },
-  v6: {
-    wide: { av1: '/videos/hero-v6-1080p-av1.mp4', hevc: '/videos/hero-v6-1080p-hevc.mp4', h264: '/videos/hero-v6-1080p.mp4', poster: '/videos/hero-v6-poster.webp', codec: 'av01.0.08M.10' },
-    tall: { av1: '/videos/hero-v6-mobile-av1.mp4', hevc: '/videos/hero-v6-mobile-hevc.mp4', h264: '/videos/hero-v6-mobile.mp4', poster: '/videos/hero-v6-poster-mobile.webp', codec: 'av01.0.05M.10' },
-  },
+  v7: { wide: { poster: '/videos/hero-v7-poster.webp' }, tall: { poster: '/videos/hero-v7-poster-mobile.webp' } },
+  v6: { wide: { poster: '/videos/hero-v6-poster.webp' }, tall: { poster: '/videos/hero-v6-poster-mobile.webp' } },
   v5: {
     wide: { av1: '/videos/hero-v5-1080p-av1.mp4', h264: '/videos/hero-v5-1080p.mp4', poster: '/videos/hero-v5-poster.webp', codec: 'av01.0.08M.10' },
     tall: { av1: '/videos/hero-v5-mobile-av1.mp4', h264: '/videos/hero-v5-mobile.mp4', poster: '/videos/hero-v5-poster-mobile.webp', codec: 'av01.0.05M.10' },
@@ -107,11 +99,12 @@ export default function HeroVideo({ loop = 'v5', className = '' }: { loop?: Hero
   }, [reduced])
 
   const s = HERO_LOOPS[loop][shape]
+  if (!s.av1 && !s.h264) return null // poster-only loop
   return (
     <video ref={ref} className={className} muted loop playsInline autoPlay={play} preload="none" aria-hidden="true">
-      {play && <source key={`${loop}-${shape}-av1`} src={s.av1} type={`video/mp4; codecs="${s.codec}"`} />}
+      {play && s.av1 && <source key={`${loop}-${shape}-av1`} src={s.av1} type={`video/mp4; codecs="${s.codec}"`} />}
       {play && s.hevc && <source key={`${loop}-${shape}-hevc`} src={s.hevc} type='video/mp4; codecs="hvc1"' />}
-      {play && <source key={`${loop}-${shape}-h264`} src={s.h264} type="video/mp4" />}
+      {play && s.h264 && <source key={`${loop}-${shape}-h264`} src={s.h264} type="video/mp4" />}
     </video>
   )
 }
